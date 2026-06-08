@@ -51,6 +51,30 @@
   ],
   "rewrites": [
     {
+      "source": "/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/image-workspace/:path*",
+      "destination": "/image-workspace/:path*"
+    },
+    {
+      "source": "/assistant-faq.json",
+      "destination": "/assistant-faq.json"
+    },
+    {
+      "source": "/news-posts.json",
+      "destination": "/news-posts.json"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap.xml"
+    },
+    {
       "source": "/news",
       "destination": "/index.html"
     },
