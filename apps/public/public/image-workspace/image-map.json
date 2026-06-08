@@ -1,0 +1,50 @@
+{
+  "hero": [
+    "./hero/image-1.jpg",
+    "./hero/image-2.jpg",
+    "./hero/image-3.jpg",
+    "./hero/image-4.jpg"
+  ],
+  "services": [
+    "./services/image-1.jpg",
+    "./services/image-2.jpg",
+    "./services/image-3.jpg",
+    "./services/image-4.jpg"
+  ],
+  "about": [
+    "./about/image-1.jpg",
+    "./about/image-2.jpg",
+    "./about/image-3.jpg",
+    "./about/image-4.jpg"
+  ],
+  "careers": [
+    "./careers/image-1.jpg",
+    "./careers/image-2.jpg",
+    "./careers/image-3.jpg",
+    "./careers/image-4.jpg"
+  ],
+  "contact": [
+    "./contact/image-1.jpg",
+    "./contact/image-2.jpg",
+    "./contact/image-3.jpg",
+    "./contact/image-4.jpg"
+  ],
+  "booking": [
+    "./booking/image-1.jpg",
+    "./booking/image-2.jpg",
+    "./booking/image-3.jpg",
+    "./booking/image-4.jpg"
+  ],
+  "news": [
+    "./news/image-1.jpg",
+    "./news/image-2.jpg",
+    "./news/image-3.jpg",
+    "./news/image-4.jpg"
+  ],
+  "portal": [
+    "./portal/image-1.jpg",
+    "./portal/image-2.jpg",
+    "./portal/image-3.jpg",
+    "./portal/image-4.jpg"
+  ]
+}

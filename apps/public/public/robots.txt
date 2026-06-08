@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+Host: www.kenkwohomecare.com
+Sitemap: https://www.kenkwohomecare.com/sitemap.xml
