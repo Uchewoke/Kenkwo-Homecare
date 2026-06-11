@@ -24,3 +24,9 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}

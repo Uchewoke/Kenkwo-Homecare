@@ -616,16 +616,26 @@ Be concise, warm, and practical.
 If you do not know something, direct the user to call ${phoneNumber} or email ${bookingEmail}.
 Never invent policies, prices, medical advice, or credentials.`
 
-const buildAssistantFallbackReply = (messageText, contactDetails) => {
+const buildAssistantLocalReply = (messageText, contactDetails) => {
   const faqResponse = findAssistantFaqResponse(messageText, contactDetails, readAssistantFaqConfig()?.items ?? defaultAssistantFaq)
-  if (faqResponse) return faqResponse
+  if (faqResponse) {
+    return { reply: faqResponse, source: 'faq' }
+  }
 
-  return `Thanks for your question. For care support, booking, or caregiver opportunities, call ${contactDetails.phoneNumber} or email ${contactDetails.bookingEmail}, and we will guide you to the right next step.`
+  return {
+    reply: `Thanks for your question. For care support, booking, or caregiver opportunities, call ${contactDetails.phoneNumber} or email ${contactDetails.bookingEmail}, and we will guide you to the right next step.`,
+    source: 'fallback',
+  }
 }
 
 const callOpenAiAssistant = async ({ messageText, history, contactDetails }) => {
   const apiKey = (process.env.OPENAI_API_KEY || '').trim()
-  if (!apiKey) return null
+  if (!apiKey) {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('OPENAI_API_KEY is not configured. Assistant will use local fallback replies.')
+    }
+    return null
+  }
 
   const model = (process.env.OPENAI_MODEL || 'gpt-4.1-mini').trim()
   const payload = {
@@ -670,13 +680,6 @@ const callOpenAiAssistant = async ({ messageText, history, contactDetails }) => 
 }
 
 const generateAssistantReply = async ({ messageText, sessionId, contactDetails }) => {
-  const faqEntries = readAssistantFaqConfig()?.items ?? defaultAssistantFaq
-  const faqResponse = findAssistantFaqResponse(messageText, contactDetails, faqEntries)
-
-  if (faqResponse) {
-    return { reply: faqResponse, source: 'faq' }
-  }
-
   const history = sessionId ? getAssistantConversationHistory(sessionId) : []
 
   try {
@@ -688,7 +691,7 @@ const generateAssistantReply = async ({ messageText, sessionId, contactDetails }
     console.error('OpenAI assistant request failed:', error)
   }
 
-  return { reply: buildAssistantFallbackReply(messageText, contactDetails), source: 'fallback' }
+  return buildAssistantLocalReply(messageText, contactDetails)
 }
 
 const buildRealtimeAssistantInstructions = (purpose) => {

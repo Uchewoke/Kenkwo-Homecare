@@ -51,7 +51,7 @@ const loadImageMap = async () => {
   return imageMapLoadPromise
 }
 
-export const useSectionWorkspaceImages = (sectionKey, sectionLabel, count = 4) => {
+export const useSectionWorkspaceImages = (sectionKey, sectionLabel, count = 1) => {
   const [sectionImages, setSectionImages] = useState(() =>
     buildSectionImages(null, sectionKey, sectionLabel, count),
   )

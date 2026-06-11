@@ -7,7 +7,8 @@ import { buildNewsPostMap, defaultNewsPosts, loadNewsPosts } from './news/posts'
 import { defaultAssistantFaq, findAssistantFaqResponse, loadAssistantFaq } from './components/assistantFaq'
 import { useSectionWorkspaceImages } from './assets/imageWorkspace'
 
-const portalUrl = import.meta.env.VITE_PORTAL_URL || 'http://localhost:5174'
+const portalUrl = (import.meta.env.VITE_PORTAL_URL || '').trim()
+const hasPortalLink = portalUrl.length > 0
 const siteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'http://localhost:5173'
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'
 const realtimeModel = import.meta.env.VITE_OPENAI_REALTIME_MODEL || 'gpt-4o-realtime-preview'
@@ -763,7 +764,7 @@ export default function PublicApp() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
               <a href="/" className="hover:text-white transition">Home</a>
               <a href="/news" className="text-white">News</a>
-              <a href={portalUrl} className="hover:text-white transition">Portal</a>
+              {hasPortalLink ? <a href={portalUrl} className="hover:text-white transition">Portal</a> : null}
             </div>
           </div>
         </header>
@@ -818,7 +819,7 @@ export default function PublicApp() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
               <a href="/" className="hover:text-white transition">Home</a>
               <a href="/news" className="hover:text-white transition">News</a>
-              <a href={portalUrl} className="hover:text-white transition">Portal</a>
+              {hasPortalLink ? <a href={portalUrl} className="hover:text-white transition">Portal</a> : null}
             </div>
           </div>
         </header>
@@ -843,7 +844,7 @@ export default function PublicApp() {
           url: `${siteUrl}/`,
           telephone: '+1-770-544-7477',
           areaServed: 'North Atlanta, Georgia',
-          sameAs: [portalUrl],
+          sameAs: hasPortalLink ? [portalUrl] : [],
         }}
       />
 
@@ -862,7 +863,7 @@ export default function PublicApp() {
               <a href="#about" className="hover:text-white transition">About</a>
               <a href="/news" className="hover:text-white transition">News</a>
               <a href="#careers" className="hover:text-white transition">Careers</a>
-              <a href={portalUrl} className="hover:text-white transition">Portal</a>
+              {hasPortalLink ? <a href={portalUrl} className="hover:text-white transition">Portal</a> : null}
               <a href="#contact" className="hover:text-white transition">Contact</a>
             </div>
           </nav>
@@ -1396,14 +1397,18 @@ export default function PublicApp() {
                 Patients and families can securely access care plans, invoices, appointments, and updates.
               </p>
 
-              <a
-                href={portalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-2xl w-full sm:w-auto text-center"
-              >
-                Access Portal
-              </a>
+              {hasPortalLink ? (
+                <a
+                  href={portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-2xl w-full sm:w-auto text-center"
+                >
+                  Access Portal
+                </a>
+              ) : (
+                <p className="text-slate-500 text-sm">Portal link is configured on the portal deployment only.</p>
+              )}
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8">
@@ -1438,7 +1443,7 @@ export default function PublicApp() {
           <p>© 2026 Kenkwo Homecare. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="/news" className="hover:text-white transition">Newsroom</a>
-            <a href={portalUrl} className="hover:text-white transition">Operations Portal</a>
+            {hasPortalLink ? <a href={portalUrl} className="hover:text-white transition">Operations Portal</a> : null}
             <a href="#" className="hover:text-white transition">Privacy Policy</a>
             <a href="#" className="hover:text-white transition">Terms</a>
           </div>

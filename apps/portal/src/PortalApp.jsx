@@ -4,7 +4,8 @@ import AssistantFaqAdminEditor from './components/AssistantFaqAdminEditor'
 import BlogPostsAdminEditor from './components/BlogPostsAdminEditor'
 import PortalVoiceAssistant from './components/PortalVoiceAssistant'
 
-const publicSiteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || 'http://localhost:5173'
+const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || '').trim()
+const hasPublicSiteLink = publicSiteUrl.length > 0
 
 export default function PortalApp() {
   return (
@@ -15,12 +16,14 @@ export default function PortalApp() {
             <h1 className="text-xl sm:text-2xl font-bold tracking-wide">Kenkwo Operations Portal</h1>
             <p className="text-sm text-slate-400">Messaging and hiring operations</p>
           </div>
-          <a
-            href={publicSiteUrl}
-            className="inline-flex items-center justify-center border border-slate-700 hover:border-slate-500 transition px-4 py-2 rounded-xl text-sm font-medium w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-          >
-            Back to Public Site
-          </a>
+          {hasPublicSiteLink ? (
+            <a
+              href={publicSiteUrl}
+              className="inline-flex items-center justify-center border border-slate-700 hover:border-slate-500 transition px-4 py-2 rounded-xl text-sm font-medium w-full sm:w-auto min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+              Back to Public Site
+            </a>
+          ) : null}
         </div>
       </header>
 
