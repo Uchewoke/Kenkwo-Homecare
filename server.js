@@ -8,6 +8,7 @@ import { Server } from 'socket.io'
 import cors from 'cors'
 import { fileURLToPath } from 'url'
 import dotenv from 'dotenv'
+import nodemailer from 'nodemailer'
 import { defaultAssistantFaq, findAssistantFaqResponse } from './apps/public/src/components/assistantFaq.js'
 
 dotenv.config()
@@ -59,6 +60,102 @@ const openAiApiKey = (process.env.OPENAI_API_KEY || '').trim()
 const openAiModel = (process.env.OPENAI_MODEL || 'gpt-4o-mini').trim()
 const openAiRealtimeModel = (process.env.OPENAI_REALTIME_MODEL || 'gpt-4o-realtime-preview').trim()
 const openAiRealtimeVoice = (process.env.OPENAI_REALTIME_VOICE || 'alloy').trim()
+
+// Email configuration
+const emailFromAddress = (process.env.EMAIL_FROM_ADDRESS || 'noreply@kenkwohomecare.com').trim()
+const emailSmtpHost = (process.env.EMAIL_SMTP_HOST || '').trim()
+const emailSmtpPort = Number.parseInt(process.env.EMAIL_SMTP_PORT || '587', 10)
+const emailSmtpUser = (process.env.EMAIL_SMTP_USER || '').trim()
+const emailSmtpPassword = (process.env.EMAIL_SMTP_PASSWORD || '').trim()
+const emailSmtpSecure = process.env.EMAIL_SMTP_SECURE === 'true'
+const adminEmail = (process.env.ADMIN_EMAIL || 'kenkwohealth@gmail.com').trim()
+
+// Initialize email transporter
+let emailTransporter = null
+if (emailSmtpHost && emailSmtpUser && emailSmtpPassword) {
+  emailTransporter = nodemailer.createTransport({
+    host: emailSmtpHost,
+    port: emailSmtpPort,
+    secure: emailSmtpSecure,
+    auth: {
+      user: emailSmtpUser,
+      pass: emailSmtpPassword,
+    },
+  })
+} else if (process.env.NODE_ENV === 'production') {
+  console.warn('Email configuration not found. Career application emails will not be sent.')
+}
+
+const sendCareerApplicationEmail = async (application, resumePath) => {
+  if (!emailTransporter) {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('Email transporter not configured. Skipping application emails.')
+    }
+    return
+  }
+
+  try {
+    // Email to applicant
+    const applicantMailOptions = {
+      from: emailFromAddress,
+      to: application.email,
+      subject: 'Career Application Received - Kenkwo Homecare',
+      html: `
+        <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+          <h2 style="color: #0066cc;">Thank You for Your Application</h2>
+          <p>Dear ${application.fullName},</p>
+          <p>We have successfully received your career application for the <strong>${application.position}</strong> position.</p>
+          <h3>Application Details:</h3>
+          <ul>
+            <li><strong>Position:</strong> ${application.position}</li>
+            <li><strong>City:</strong> ${application.city}</li>
+            <li><strong>Availability:</strong> ${application.availability}</li>
+            <li><strong>Application ID:</strong> ${application.id}</li>
+            <li><strong>Submitted:</strong> ${new Date(application.submittedAt).toLocaleString()}</li>
+          </ul>
+          <p>Our hiring team will review your application and contact you within 3-5 business days if we'd like to move forward.</p>
+          <p>If you have any questions, please contact us at <a href="tel:7705447477">770-544-7477</a> or <a href="mailto:kenkwohealth@gmail.com">kenkwohealth@gmail.com</a>.</p>
+          <p>Best regards,<br/>Kenkwo Homecare Team</p>
+        </div>
+      `,
+    }
+
+    await emailTransporter.sendMail(applicantMailOptions)
+    console.log(`[email] Application confirmation sent to ${application.email}`)
+
+    // Email to admin
+    const adminMailOptions = {
+      from: emailFromAddress,
+      to: adminEmail,
+      subject: `New Career Application: ${application.fullName} - ${application.position}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+          <h2 style="color: #0066cc;">New Career Application Received</h2>
+          <h3>Applicant Information:</h3>
+          <ul>
+            <li><strong>Name:</strong> ${application.fullName}</li>
+            <li><strong>Email:</strong> <a href="mailto:${application.email}">${application.email}</a></li>
+            <li><strong>Phone:</strong> <a href="tel:${application.phone}">${application.phone}</a></li>
+            <li><strong>Position:</strong> ${application.position}</li>
+            <li><strong>City:</strong> ${application.city}</li>
+            <li><strong>Availability:</strong> ${application.availability}</li>
+            <li><strong>Application ID:</strong> ${application.id}</li>
+            <li><strong>Submitted:</strong> ${new Date(application.submittedAt).toLocaleString()}</li>
+          </ul>
+          <h3>Experience:</h3>
+          <p>${application.experience.replace(/\n/g, '<br>')}</p>
+          ${application.certifications ? `<h3>Certifications:</h3><p>${application.certifications.replace(/\n/g, '<br>')}</p>` : ''}
+          <p style="margin-top: 20px; color: #666; font-size: 12px;">Resume attached to upload folder: ${resumePath}</p>
+        </div>
+      `,
+    }
+
+    await emailTransporter.sendMail(adminMailOptions)
+    console.log(`[email] Application notification sent to ${adminEmail}`)
+  } catch (error) {
+    console.error('[email] Failed to send career application emails:', error)
+  }
+}
 
 fs.mkdirSync(uploadsDir, { recursive: true })
 fs.mkdirSync(dataDir, { recursive: true })
@@ -905,6 +1002,11 @@ app.post('/api/career-applications', upload.single('resume'), (req, res) => {
   })
 
   console.log(`[career-application] ${application.fullName} (${application.position})`)
+
+  // Send application emails asynchronously
+  sendCareerApplicationEmail(application, application.resume.path).catch((error) => {
+    console.error('[career-application] Email sending failed:', error)
+  })
 
   return res.status(201).json({
     message: 'Career application submitted successfully.',
